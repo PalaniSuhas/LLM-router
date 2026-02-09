@@ -47,7 +47,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Initialize router
+# Initialize router with proper caching
 @st.cache_resource
 def get_router():
     return LLMRouter()
@@ -62,9 +62,9 @@ if "mode" not in st.session_state:
 
 # Sidebar
 with st.sidebar:
-    st.title("⚙️ Configuration")
+    st.title("Configuration")
     
-    st.markdown('<div class="ai-routing-badge">🧠 100% AI-POWERED ROUTING</div>', unsafe_allow_html=True)
+    st.markdown('<div class="ai-routing-badge">100% AI-POWERED ROUTING</div>', unsafe_allow_html=True)
     st.caption("No predefined rules - all routing decisions made by LLM")
     
     # Mode selection
@@ -79,9 +79,9 @@ with st.sidebar:
     st.markdown("---")
     
     # Model information
-    st.subheader("📊 Available Models (Feb 2026)")
+    st.subheader("Available Models (Feb 2026)")
     
-    st.markdown("**🟢 OpenAI Models**")
+    st.markdown("**OpenAI Models**")
     for model_enum in [ModelName.GPT_5_3_CODEX, ModelName.GPT_5_2, ModelName.GPT_5_1, 
                        ModelName.GPT_OSS_120B, ModelName.GPT_OSS_20B]:
         config = MODELS[model_enum]
@@ -94,7 +94,7 @@ with st.sidebar:
         </div>
         """, unsafe_allow_html=True)
     
-    st.markdown("**🔵 Google Gemini Models**")
+    st.markdown("**Google Gemini Models**")
     for model_enum in [ModelName.GEMINI_3_PRO, ModelName.GEMINI_3_FLASH, 
                        ModelName.GEMINI_2_5_PRO, ModelName.GEMINI_2_5_FLASH, 
                        ModelName.GEMINI_2_5_FLASH_LITE]:
@@ -111,7 +111,7 @@ with st.sidebar:
     st.markdown("---")
     
     # Statistics
-    st.subheader("📈 Performance Stats")
+    st.subheader("Performance Stats")
     stats = router.get_stats()
     
     col1, col2 = st.columns(2)
@@ -123,8 +123,8 @@ with st.sidebar:
         st.metric("Messages", stats['conversation_length'])
     
     st.markdown("**Routing Method:**")
-    st.write(f"- 💾 Cache: {stats['routing_stats']['cache_hits']}")
-    st.write(f"- 🧠 AI Router: {stats['routing_stats']['llm_routing']}")
+    st.write(f"- Cache: {stats['routing_stats']['cache_hits']}")
+    st.write(f"- AI Router: {stats['routing_stats']['llm_routing']}")
     
     st.markdown("---")
     
@@ -134,14 +134,14 @@ with st.sidebar:
     st.markdown("---")
     
     # Reset button
-    if st.button("🔄 Reset Conversation", use_container_width=True):
+    if st.button("Reset Conversation", use_container_width=True):
         router.reset()
         st.session_state.messages = []
         st.rerun()
 
 # Main chat interface
-st.title("🤖 LLM Router Chatbot")
-st.markdown('<div class="ai-routing-badge">🧠 PURE AI ROUTING - ZERO HARDCODED RULES</div>', unsafe_allow_html=True)
+st.title("LLM Router Chatbot")
+st.markdown('<div class="ai-routing-badge">PURE AI ROUTING - ZERO HARDCODED RULES</div>', unsafe_allow_html=True)
 st.caption(f"Mode: **{st.session_state.mode.upper()}** | AI router analyzes every query with Gemini 3 Flash")
 
 # Display chat messages
@@ -165,7 +165,7 @@ for message in st.session_state.messages:
             elif "5.2" in meta['model']:
                 badge_class = "reasoning-model"
             
-            cache_indicator = "💾 " if meta['cache_hit'] else "🧠 "
+            cache_indicator = "Cache " if meta['cache_hit'] else "AI Router "
             routing_info = ""
             if not meta['cache_hit']:
                 routing_info = f" | Router: {meta['routing_time_ms']}ms"
@@ -189,7 +189,7 @@ if prompt := st.chat_input("Ask me anything..."):
     
     # Generate response
     with st.chat_message("assistant"):
-        with st.spinner("🧠 AI Router analyzing query..."):
+        with st.spinner("AI Router analyzing query..."):
             response, model_used, metadata = router.route_and_generate(
                 prompt, 
                 mode=st.session_state.mode
@@ -210,7 +210,7 @@ if prompt := st.chat_input("Ask me anything..."):
         elif "5.2" in model_used:
             badge_class = "reasoning-model"
         
-        cache_indicator = "💾 " if metadata['cache_hit'] else "🧠 "
+        cache_indicator = "Cache " if metadata['cache_hit'] else "AI Router "
         routing_info = ""
         if not metadata['cache_hit']:
             routing_info = f" | Router: {metadata['routing_time_ms']}ms"
@@ -232,4 +232,4 @@ if prompt := st.chat_input("Ask me anything..."):
 
 # Footer
 st.markdown("---")
-st.caption("💡 The AI router (Gemini 3 Flash) analyzes every query and intelligently selects the optimal model. Zero hardcoded rules!")
+st.caption("The AI router (Gemini 3 Flash) analyzes every query and intelligently selects the optimal model. Zero hardcoded rules!")

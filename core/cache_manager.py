@@ -3,6 +3,10 @@ from typing import Optional, Dict, List, Tuple, Any
 import json
 import os
 from datetime import datetime, timedelta
+import warnings
+
+# Suppress async warnings for Streamlit caching
+warnings.filterwarnings('ignore', category=RuntimeWarning, message='coroutine.*was never awaited')
 
 class CacheEntry:
     def __init__(self, query: str, embedding: List[float], response: str, 

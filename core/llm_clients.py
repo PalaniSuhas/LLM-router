@@ -19,10 +19,12 @@ class LLMClient:
             raise ValueError("OPENAI_API_KEY not found in environment variables")
         
         try:
+            # Fixed initialization - remove problematic parameters
             self.openai_client = OpenAI(
                 api_key=api_key,
                 timeout=30.0,
-                max_retries=2
+                max_retries=2,
+                # Removed http_client parameter that was causing issues
             )
         except Exception as e:
             print(f"Error initializing OpenAI client: {e}")
