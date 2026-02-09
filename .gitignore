@@ -1,0 +1,4 @@
+LLM/
+.env
+*.pyc
+__pycache__/
